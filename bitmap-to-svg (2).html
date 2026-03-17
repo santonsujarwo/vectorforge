@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VectorForge v3</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b0d;--s1:#131318;--s2:#1b1b22;--bd:#26262f;--bd2:#333340;
+  --a:#e8ff5a;--a2:#5af0c8;--a3:#ff6060;--a4:#c084fc;
+  --tx:#eeeef5;--mu:#5a5a6a;--pn:#0e0e13;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'DM Mono',monospace;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(232,255,90,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(232,255,90,.022) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 22px 52px}
+
+/* HEADER */
+hdr{display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px;border-bottom:1px solid var(--bd);display:flex}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-sq{width:30px;height:30px;background:var(--a);border-radius:7px;display:grid;place-items:center;font-family:'Syne',sans-serif;font-weight:800;font-size:12px;color:#000}
+.logo-nm{font-family:'Syne',sans-serif;font-weight:700;font-size:17px;letter-spacing:-.5px}
+.logo-nm em{color:var(--a);font-style:normal}
+.vtag{font-size:8px;background:var(--a3);color:#fff;padding:2px 5px;border-radius:3px;font-weight:700;margin-left:3px;vertical-align:middle}
+.fixes{display:flex;gap:6px;flex-wrap:wrap}
+.fix{font-size:9px;padding:3px 8px;border:1px solid var(--bd2);border-radius:4px;color:var(--mu);display:flex;align-items:center;gap:4px}
+.fix .d{width:5px;height:5px;border-radius:50%}
+
+/* HERO */
+.hero{padding:28px 0 20px}
+.hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(28px,4vw,50px);line-height:.95;letter-spacing:-2px}
+.hero h1 .w1{color:var(--tx)}.hero h1 .w2{color:var(--a)}
+.hero p{font-size:10px;color:var(--mu);margin-top:7px;letter-spacing:.3px}
+
+/* LAYOUT */
+.lay{display:grid;grid-template-columns:1fr 288px;gap:15px}
+.lft{display:flex;flex-direction:column;gap:12px}
+
+/* DROP */
+.drop{border:2px dashed var(--bd);border-radius:13px;background:var(--s1);padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.drop::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(232,255,90,.04),transparent 65%);opacity:0;transition:opacity .3s}
+.drop:hover::after,.drop.ov::after{opacity:1}
+.drop:hover,.drop.ov{border-color:var(--a);background:var(--s2)}
+.dico{width:42px;height:42px;border:1.5px solid var(--bd2);border-radius:9px;display:grid;place-items:center;font-size:18px;color:var(--mu);background:var(--pn);transition:all .2s}
+.drop:hover .dico,.drop.ov .dico{border-color:var(--a);color:var(--a)}
+.dtxt{font-size:11px;color:var(--tx);font-weight:500}
+.dsub{font-size:9px;color:var(--mu);text-align:center;line-height:1.8}
+input[type=file]{display:none}
+
+/* PROGRESS */
+.pgw{height:3px;background:var(--bd);border-radius:2px;overflow:hidden;opacity:0;transition:opacity .2s}
+.pgw.vis{opacity:1}
+.pgb{height:100%;background:linear-gradient(90deg,var(--a2),var(--a));width:0%;transition:width .2s;border-radius:2px}
+
+/* PREVIEWS */
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pv{background:var(--s1);border:1px solid var(--bd);border-radius:11px;overflow:hidden}
+.pvh{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
+.pvlbl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);display:flex;align-items:center;gap:5px}
+.led{width:5px;height:5px;border-radius:50%;background:var(--bd2)}
+.led.on{background:var(--a2);box-shadow:0 0 5px var(--a2)}
+.pvinfo{font-size:9px;color:var(--mu)}
+.pvb{min-height:250px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#181820 0% 25%,#0f0f15 0% 50%) 0 0/16px 16px;position:relative;overflow:hidden;padding:10px}
+.pvb img,.pvb svg{max-width:100%;max-height:246px;object-fit:contain}
+.pve{font-size:9px;color:var(--mu);opacity:.4;text-align:center;line-height:1.8}
+
+/* OVERLAY */
+.ovl{position:absolute;inset:0;background:rgba(8,8,12,.9);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;backdrop-filter:blur(8px)}
+.ovl.on{display:flex}
+.sp{width:28px;height:28px;border:2px solid var(--bd2);border-top-color:var(--a);border-radius:50%;animation:spin .65s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.splbl{font-size:9px;color:var(--a);letter-spacing:1.5px;text-align:center;max-width:160px}
+
+/* ACTIONS */
+.acts{display:flex;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.abtn{padding:6px 11px;background:var(--pn);border:1px solid var(--bd2);border-radius:7px;color:var(--mu);font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.abtn:hover:not(:disabled){border-color:var(--mu);color:var(--tx)}
+.abtn:disabled{opacity:.28;cursor:not-allowed}
+.abtn.ok{border-color:var(--a2);color:var(--a2)}
+.stxt{font-size:9px;color:var(--mu);margin-left:auto}
+
+/* SIDEBAR */
+.sb{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:11px;overflow:hidden}
+.chd{padding:8px 13px;font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu);border-bottom:1px solid var(--bd);background:var(--pn);display:flex;align-items:center;gap:6px}
+.chd::before{content:'';width:3px;height:9px;background:var(--a);border-radius:2px;flex-shrink:0}
+.cbd{padding:12px;display:flex;flex-direction:column;gap:10px}
+
+/* MODE */
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mb{padding:9px 5px;background:var(--pn);border:1px solid var(--bd2);border-radius:7px;color:var(--mu);font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s;text-align:center;line-height:1.6}
+.mb em{display:block;font-style:normal;font-size:14px;margin-bottom:1px}
+.mb.act{background:rgba(232,255,90,.08);border-color:var(--a);color:var(--a)}
+.mb.rec{border-color:var(--a2);color:var(--a2)}/* recommended */
+.mb.rec.act{background:rgba(90,240,200,.08)}
+.mb:hover:not(.act){color:var(--tx)}
+
+/* SLIDERS */
+.ctrl{display:flex;flex-direction:column;gap:4px}
+.cr{display:flex;justify-content:space-between;align-items:center}
+.cl{font-size:9px;color:var(--mu)}
+.cv{font-size:9px;color:var(--a);background:rgba(232,255,90,.08);padding:1px 6px;border-radius:3px;min-width:30px;text-align:center;font-family:'DM Mono',monospace}
+input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:var(--bd2);border-radius:2px;outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:var(--a);cursor:pointer;box-shadow:0 0 0 3px rgba(232,255,90,.16)}
+
+/* PP toggles */
+.ppg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ppb{padding:5px;background:var(--pn);border:1px solid var(--bd2);border-radius:5px;color:var(--mu);font-size:8px;cursor:pointer;transition:all .2s;text-align:center;font-family:'DM Mono',monospace}
+.ppb.on{background:rgba(90,240,200,.07);border-color:var(--a2);color:var(--a2)}
+
+/* PALETTE */
+.pal{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.sw{width:24px;height:24px;border-radius:5px;border:2px solid transparent;cursor:pointer;transition:all .2s}
+.sw.sel{border-color:var(--a);box-shadow:0 0 5px rgba(232,255,90,.4);transform:scale(1.1)}
+input[type=color]{width:24px;height:24px;border:1.5px solid var(--bd2);border-radius:5px;background:var(--pn);cursor:pointer;padding:1px}
+
+/* STATS */
+.sts{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.st{background:var(--pn);border:1px solid var(--bd);border-radius:6px;padding:7px 9px}
+.stl{font-size:8px;color:var(--mu);margin-bottom:2px}
+.stv{font-size:13px;color:var(--tx);font-weight:500}
+.stv.hi{color:var(--a)}.stv.gd{color:var(--a2)}.stv.bad{color:var(--a3)}
+
+/* TIP BOX */
+.tip{background:rgba(90,240,200,.06);border:1px solid rgba(90,240,200,.2);border-radius:8px;padding:9px 11px;font-size:9px;color:var(--a2);line-height:1.8}
+.tip strong{color:var(--a2);display:block;margin-bottom:2px;font-size:9px;letter-spacing:.5px}
+
+/* BUTTONS */
+.bgo{width:100%;padding:12px;background:var(--a);border:none;border-radius:8px;color:#000;font-family:'Syne',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.bgo::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 50%)}
+.bgo:hover{background:#f0ff70;transform:translateY(-1px);box-shadow:0 5px 16px rgba(232,255,90,.28)}
+.bgo:disabled{opacity:.32;cursor:not-allowed;transform:none;box-shadow:none}
+.bdl{width:100%;padding:9px;background:transparent;border:1px solid var(--a2);border-radius:8px;color:var(--a2);font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.bdl:hover:not(:disabled){background:rgba(90,240,200,.07)}
+.bdl:disabled{opacity:.28;cursor:not-allowed}
+
+/* LOG */
+.log{padding:8px 10px;max-height:86px;overflow-y:auto;font-size:9px;line-height:1.9}
+.lr{display:flex;gap:6px}
+.lt{color:var(--mu);opacity:.4;white-space:nowrap}
+.lm{color:var(--tx)}.lm.ok{color:var(--a2)}.lm.er{color:var(--a3)}.lm.in{color:var(--a)}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--s1)}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.fa{animation:fu .3s ease forwards}
+@media(max-width:840px){.lay{grid-template-columns:1fr}.pvs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<hdr>
+  <div class="logo">
+    <div class="logo-sq">VF</div>
+    <div class="logo-nm">Vector<em>Forge</em><span class="vtag">v3</span></div>
+  </div>
+  <div class="fixes">
+    <div class="fix"><div class="d" style="background:var(--a2)"></div>Alpha-aware</div>
+    <div class="fix"><div class="d" style="background:var(--a)"></div>Gradient support</div>
+    <div class="fix"><div class="d" style="background:var(--a3)"></div>No stack overflow</div>
+    <div class="fix"><div class="d" style="background:var(--a4)"></div>Smart auto-mode</div>
+  </div>
+</hdr>
+
+<div class="hero">
+  <h1><span class="w1">PIXEL </span><span class="w2">PERFECT.</span></h1>
+  <p>alpha-aware · transparent bg · gradient logos · iterative BFS · auto threshold detection</p>
+</div>
+
+<div class="lay">
+  <div class="lft">
+
+    <div class="drop" id="dz">
+      <div class="dico">↑</div>
+      <div class="dtxt">Drop image here or click to browse</div>
+      <div class="dsub">PNG (transparent) · JPG · WebP · BMP<br>Logos with transparency work best in Alpha mode</div>
+      <input type="file" id="fi" accept="image/*">
+    </div>
+
+    <div class="pgw" id="pgw"><div class="pgb" id="pgb"></div></div>
+
+    <div class="pvs">
+      <div class="pv">
+        <div class="pvh">
+          <div class="pvlbl"><div class="led" id="ldO"></div>Original</div>
+          <div class="pvinfo" id="inO">—</div>
+        </div>
+        <div class="pvb">
+          <div class="pve" id="emO">No image loaded</div>
+          <img id="imgO" style="display:none" alt="">
+        </div>
+      </div>
+      <div class="pv">
+        <div class="pvh">
+          <div class="pvlbl"><div class="led" id="ldS"></div>SVG Output</div>
+          <div class="pvinfo" id="inS">—</div>
+        </div>
+        <div class="pvb">
+          <div class="pve" id="emS">Convert to see result</div>
+          <div id="svgOut" style="display:none;width:100%;align-items:center;justify-content:center"></div>
+          <div class="ovl" id="ovl">
+            <div class="sp"></div>
+            <div class="splbl" id="ovlbl">ANALYZING...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acts">
+      <button class="abtn" id="bCS" disabled onclick="copySVG()">⎘ SVG</button>
+      <button class="abtn" id="bCP" disabled onclick="copyPaths()">⎘ Paths</button>
+      <button class="abtn" onclick="resetAll()">↺ Reset</button>
+      <button class="abtn" id="bAuto" onclick="autoDetect()" disabled>⚡ Auto</button>
+      <span class="stxt" id="stxt">Load an image to begin</span>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sb">
+
+    <div class="card">
+      <div class="chd">Trace Mode</div>
+      <div class="cbd">
+        <div class="mg">
+          <button class="mb rec" id="mb_alpha" onclick="setMode('alpha',this)"><em>◌</em>Alpha<br><span style="font-size:8px;color:var(--a2)">transparent PNG</span></button>
+          <button class="mb" id="mb_color" onclick="setMode('color',this)"><em>◈</em>Color<br><span style="font-size:8px">gradient/photo</span></button>
+          <button class="mb act" id="mb_bw" onclick="setMode('bw',this)"><em>◑</em>B&W<br><span style="font-size:8px">high contrast</span></button>
+          <button class="mb" id="mb_outline" onclick="setMode('outline',this)"><em>◻</em>Outline<br><span style="font-size:8px">strokes only</span></button>
+        </div>
+        <div class="tip" id="modeTip">
+          <strong>TIP</strong>
+          For transparent PNG logos: use <b>Alpha</b> mode — traces visible pixels regardless of color/gradient.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chd">Pre-Processing</div>
+      <div class="cbd">
+        <div class="ctrl">
+          <div class="cr"><div class="cl">Blur Radius</div><div class="cv" id="vBl">0.5</div></div>
+          <input type="range" min="0" max="4" value="0.5" step="0.5" id="sBl" oninput="sv('vBl',this.value)">
+        </div>
+        <div class="ppg">
+          <div class="ppb on"  id="ppD" onclick="togPP('ppD')">Denoise</div>
+          <div class="ppb on"  id="ppC" onclick="togPP('ppC')">Contrast</div>
+          <div class="ppb"     id="ppI" onclick="togPP('ppI')">Invert</div>
+          <div class="ppb"     id="ppE" onclick="togPP('ppE')">Edges</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chd">Trace Settings</div>
+      <div class="cbd">
+        <div class="ctrl" id="cThr">
+          <div class="cr"><div class="cl">Alpha Threshold</div><div class="cv" id="vTh">64</div></div>
+          <input type="range" min="1" max="254" value="64" id="sTh" oninput="sv('vTh',this.value)">
+        </div>
+        <div class="ctrl" id="cLum">
+          <div class="cr"><div class="cl">Luma Threshold</div><div class="cv" id="vLu">160</div></div>
+          <input type="range" min="0" max="255" value="160" id="sLu" oninput="sv('vLu',this.value)">
+        </div>
+        <div class="ctrl">
+          <div class="cr"><div class="cl">Simplify</div><div class="cv" id="vSi">1.2</div></div>
+          <input type="range" min="0.1" max="12" value="1.2" step="0.1" id="sSi" oninput="sv('vSi',this.value)">
+        </div>
+        <div class="ctrl">
+          <div class="cr"><div class="cl">Smoothness</div><div class="cv" id="vSm">3</div></div>
+          <input type="range" min="0" max="6" value="3" step="1" id="sSm" oninput="sv('vSm',this.value)">
+        </div>
+        <div class="ctrl">
+          <div class="cr"><div class="cl">Min Area (px²)</div><div class="cv" id="vAr">8</div></div>
+          <input type="range" min="1" max="400" value="8" id="sAr" oninput="sv('vAr',this.value)">
+        </div>
+        <div class="ctrl" id="cCol">
+          <div class="cr"><div class="cl">Color Levels</div><div class="cv" id="vCo">6</div></div>
+          <input type="range" min="2" max="16" value="6" step="1" id="sCo" oninput="sv('vCo',this.value)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="fillCard">
+      <div class="chd">Fill Color</div>
+      <div class="cbd" style="padding-bottom:11px">
+        <div class="pal">
+          <div class="sw sel" style="background:#e8ff5a" onclick="setClr('#e8ff5a',this)"></div>
+          <div class="sw" style="background:#fff" onclick="setClr('#fff',this)"></div>
+          <div class="sw" style="background:#111" onclick="setClr('#111',this)"></div>
+          <div class="sw" style="background:#5af0c8" onclick="setClr('#5af0c8',this)"></div>
+          <div class="sw" style="background:#ff6060" onclick="setClr('#ff6060',this)"></div>
+          <div class="sw" style="background:#c084fc" onclick="setClr('#c084fc',this)"></div>
+          <input type="color" id="cpick" value="#e8ff5a" oninput="setClr(this.value,null)">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chd">Stats</div>
+      <div class="cbd" style="padding:9px">
+        <div class="sts">
+          <div class="st"><div class="stl">PATHS</div><div class="stv hi" id="stP">—</div></div>
+          <div class="st"><div class="stl">NODES</div><div class="stv" id="stN">—</div></div>
+          <div class="st"><div class="stl">SIZE</div><div class="stv" id="stSz">—</div></div>
+          <div class="st"><div class="stl">RATIO</div><div class="stv gd" id="stR">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="bgo" id="bGo" disabled onclick="doConvert()">⟳ &nbsp;VECTORIZE</button>
+    <button class="bdl" id="bDl" disabled onclick="doDownload()">↓ &nbsp;Download SVG</button>
+
+    <div class="card">
+      <div class="chd">Log</div>
+      <div class="log" id="logEl">
+        <div class="lr"><span class="lt">00.00</span><span class="lm in">VectorForge v3 ready — transparent PNG & gradient support</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<canvas id="cv" style="display:none"></canvas>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let origImg=null, svgStr=null, origBytes=0;
+let mode='bw', fillColor='#e8ff5a';
+const t0=performance.now();
+const pp={ppD:true,ppC:true,ppI:false,ppE:false};
+const tips={
+  alpha:'<strong>ALPHA MODE</strong>Traces all opaque/semi-opaque pixels regardless of color. Perfect for transparent PNG logos with gradients.',
+  color:'<strong>COLOR MODE</strong>K-means quantization separates image into N color layers. Best for flat-color logos and illustrations.',
+  bw:'<strong>B&W MODE</strong>Converts to grayscale and traces dark pixels. Use Luma Threshold to control what counts as "dark".',
+  outline:'<strong>OUTLINE MODE</strong>Traces shape boundaries as strokes instead of fills. Great for line art and wireframe output.'
+};
+
+// ═══════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════
+const $=id=>document.getElementById(id);
+const sv=(id,v)=>{$(id).textContent=v};
+function log(msg,cls=''){
+  const s=((performance.now()-t0)/1000).toFixed(2);
+  const d=document.createElement('div');d.className='lr';
+  d.innerHTML=`<span class="lt">${s}</span><span class="lm ${cls}">${msg}</span>`;
+  $('logEl').appendChild(d);$('logEl').scrollTop=9999;
+}
+function prog(p){$('pgw').classList.add('vis');$('pgb').style.width=p+'%';if(p>=100)setTimeout(()=>{$('pgw').classList.remove('vis');$('pgb').style.width='0%'},700)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function fmtSz(b){if(b<1024)return b+'B';if(b<1048576)return(b/1024).toFixed(1)+'KB';return(b/1048576).toFixed(2)+'MB'}
+
+function setMode(m,btn){
+  mode=m;
+  document.querySelectorAll('.mb').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  $('fillCard').style.display=m==='color'?'none':'block';
+  $('cCol').style.display=m==='color'?'flex':'none';
+  $('cThr').style.display=m==='alpha'?'flex':'none';
+  $('cLum').style.display=m==='bw'||m==='outline'?'flex':'none';
+  $('modeTip').innerHTML=tips[m]||'';
+  log(`Mode → ${m}`,'in');
+}
+function togPP(id){pp[id]=!pp[id];$(id).classList.toggle('on',pp[id])}
+function setClr(hex,el){
+  fillColor=hex;
+  document.querySelectorAll('.sw').forEach(s=>s.classList.remove('sel'));
+  if(el)el.classList.add('sel');
+  $('cpick').value=hex;
+  if(svgStr)recolor();
+}
+function recolor(){
+  const u=svgStr.replace(/fill="#[^"]*"/g,`fill="${fillColor}"`).replace(/stroke="#[^"]*"/g,`stroke="${fillColor}"`);
+  showSVG(u,false);
+}
+function resetAll(){
+  origImg=null;svgStr=null;
+  $('imgO').style.display='none';$('emO').style.display='';
+  $('svgOut').style.display='none';$('emS').style.display='';
+  $('ldO').classList.remove('on');$('ldS').classList.remove('on');
+  $('inO').textContent='—';$('inS').textContent='—';
+  [$('bGo'),$('bDl'),$('bCS'),$('bCP'),$('bAuto')].forEach(b=>{if(b)b.disabled=true});
+  $('stxt').textContent='Load an image to begin';
+  ['stP','stN','stSz','stR'].forEach(id=>{$(id).textContent='—';$(id).className='stv'});
+  log('Reset','in');
+}
+
+// Auto detect best mode from image stats
+function autoDetect(){
+  if(!origImg)return;
+  const{w,h,raw}=getRaw(origImg);
+  let alphaPixels=0,totalVis=0;
+  for(let i=0;i<w*h;i++){const a=raw[i*4+3];if(a>0)totalVis++;if(a>10&&a<245)alphaPixels++}
+  const hasTransp=alphaPixels>totalVis*0.05;
+
+  // Check color variance
+  let rVar=0,gVar=0,bVar=0,rMean=0,gMean=0,bMean=0,n=0;
+  for(let i=0;i<w*h;i+=4){const a=raw[i*4+3];if(a<32)continue;rMean+=raw[i*4];gMean+=raw[i*4+1];bMean+=raw[i*4+2];n++}
+  rMean/=n;gMean/=n;bMean/=n;
+  for(let i=0;i<w*h;i+=4){const a=raw[i*4+3];if(a<32)continue;rVar+=(raw[i*4]-rMean)**2;gVar+=(raw[i*4+1]-gMean)**2;bVar+=(raw[i*4+2]-bMean)**2}
+  const colorVariance=(rVar+gVar+bVar)/(3*n);
+
+  if(hasTransp){
+    setMode('alpha',$('mb_alpha'));
+    log(`Auto → Alpha (${((alphaPixels/totalVis)*100).toFixed(0)}% semi-trans pixels)`,'ok');
+  } else if(colorVariance>1800){
+    setMode('color',$('mb_color'));
+    log(`Auto → Color (variance=${colorVariance.toFixed(0)})`,'ok');
+  } else {
+    setMode('bw',$('mb_bw'));
+    log(`Auto → B&W (variance=${colorVariance.toFixed(0)})`,'ok');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  FILE LOAD
+// ═══════════════════════════════════════════════════════
+const dz=$('dz');
+dz.addEventListener('click',()=>$('fi').click());
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('ov')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('ov'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('ov');if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])});
+$('fi').addEventListener('change',e=>{if(e.target.files[0])loadFile(e.target.files[0])});
+
+function loadFile(file){
+  if(!file.type.startsWith('image/')){log('Not an image','er');return}
+  origBytes=file.size;
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      origImg=img;
+      $('imgO').src=e.target.result;$('imgO').style.display='block';$('emO').style.display='none';
+      $('ldO').classList.add('on');
+      $('inO').textContent=`${img.width}×${img.height} · ${fmtSz(file.size)}`;
+      $('bGo').disabled=false;$('bAuto').disabled=false;
+      $('stxt').textContent='Ready — try ⚡ Auto to pick best mode';
+      log(`Loaded: ${file.name} (${img.width}×${img.height})`,'ok');
+      // Auto-suggest
+      autoDetect();
+    };
+    img.src=e.target.result;
+  };
+  r.readAsDataURL(file);
+}
+
+// ═══════════════════════════════════════════════════════
+//  CANVAS HELPERS
+// ═══════════════════════════════════════════════════════
+const MAX_DIM=700;
+
+function getRaw(img){
+  const cv=$('cv');
+  let w=img.width,h=img.height;
+  if(w>MAX_DIM||h>MAX_DIM){const s=Math.min(MAX_DIM/w,MAX_DIM/h);w=Math.round(w*s);h=Math.round(h*s)}
+  cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d',{willReadFrequently:true});
+  // IMPORTANT: clear to transparent, not white
+  ctx.clearRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  return{w,h,raw:ctx.getImageData(0,0,w,h).data,ctx};
+}
+
+function getRawWhiteBg(img){
+  const cv=$('cv');
+  let w=img.width,h=img.height;
+  if(w>MAX_DIM||h>MAX_DIM){const s=Math.min(MAX_DIM/w,MAX_DIM/h);w=Math.round(w*s);h=Math.round(h*s)}
+  cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  return{w,h,raw:ctx.getImageData(0,0,w,h).data,ctx};
+}
+
+// ═══════════════════════════════════════════════════════
+//  PRE-PROCESSING
+// ═══════════════════════════════════════════════════════
+function boxBlur(src,w,h,r){
+  if(r<0.5)return src;
+  r=Math.max(1,Math.round(r));
+  const t=new Uint8ClampedArray(src.length),o=new Uint8ClampedArray(src.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let R=0,G=0,B=0,A=0,n=0;
+    for(let dx=-r;dx<=r;dx++){const nx=Math.max(0,Math.min(w-1,x+dx)),i=(y*w+nx)*4;R+=src[i];G+=src[i+1];B+=src[i+2];A+=src[i+3];n++}
+    const i=(y*w+x)*4;t[i]=R/n;t[i+1]=G/n;t[i+2]=B/n;t[i+3]=A/n;
+  }
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let R=0,G=0,B=0,A=0,n=0;
+    for(let dy=-r;dy<=r;dy++){const ny=Math.max(0,Math.min(h-1,y+dy)),i=(ny*w+x)*4;R+=t[i];G+=t[i+1];B+=t[i+2];A+=t[i+3];n++}
+    const i=(y*w+x)*4;o[i]=R/n;o[i+1]=G/n;o[i+2]=B/n;o[i+3]=A/n;
+  }
+  return o;
+}
+
+function autoContrast(src){
+  let mn=255,mx=0;
+  for(let i=0;i<src.length;i+=4){if(src[i+3]<32)continue;const l=0.299*src[i]+0.587*src[i+1]+0.114*src[i+2];mn=Math.min(mn,l);mx=Math.max(mx,l)}
+  if(mx-mn<20)return src;// Already good contrast
+  const rng=mx-mn,o=new Uint8ClampedArray(src.length);
+  for(let i=0;i<src.length;i+=4){
+    const f=255/rng;
+    o[i]=Math.min(255,(src[i]-mn)*f);o[i+1]=Math.min(255,(src[i+1]-mn)*f);
+    o[i+2]=Math.min(255,(src[i+2]-mn)*f);o[i+3]=src[i+3];
+  }
+  return o;
+}
+
+function medianDenoise(src,w,h){
+  const o=new Uint8ClampedArray(src.length);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const buf=[];
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const i=((y+dy)*w+(x+dx))*4;buf.push(0.299*src[i]+0.587*src[i+1]+0.114*src[i+2])}
+    buf.sort((a,b)=>a-b);const med=buf[4];
+    const i=(y*w+x)*4;const orig=Math.max(1,0.299*src[i]+0.587*src[i+1]+0.114*src[i+2]);const f=med/orig;
+    o[i]=Math.min(255,src[i]*f);o[i+1]=Math.min(255,src[i+1]*f);o[i+2]=Math.min(255,src[i+2]*f);o[i+3]=src[i+3];
+  }
+  return o;
+}
+
+function sobelEdge(src,w,h){
+  const g=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++)g[i]=0.299*src[i*4]+0.587*src[i*4+1]+0.114*src[i*4+2];
+  const o=new Uint8ClampedArray(src.length);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+    const gx=(g[y*w+x+1]-g[y*w+x-1])*2+(g[(y-1)*w+x+1]-g[(y-1)*w+x-1])+(g[(y+1)*w+x+1]-g[(y+1)*w+x-1]);
+    const gy=(g[(y+1)*w+x]-g[(y-1)*w+x])*2+(g[(y+1)*w+x+1]-g[(y-1)*w+x+1])+(g[(y+1)*w+x-1]-g[(y-1)*w+x-1]);
+    const m=Math.min(255,Math.sqrt(gx*gx+gy*gy));
+    const i=(y*w+x)*4;o[i]=o[i+1]=o[i+2]=m;o[i+3]=255;
+  }
+  return o;
+}
+
+function preprocess(raw,w,h){
+  let d=new Uint8ClampedArray(raw);
+  if(pp.ppD)d=medianDenoise(d,w,h);
+  const br=parseFloat($('sBl').value);
+  if(br>=0.5)d=boxBlur(d,w,h,br);
+  if(pp.ppC)d=autoContrast(d);
+  if(pp.ppE)d=sobelEdge(d,w,h);
+  if(pp.ppI)for(let i=0;i<d.length;i+=4){d[i]=255-d[i];d[i+1]=255-d[i+1];d[i+2]=255-d[i+2]}
+  return d;
+}
+
+// ═══════════════════════════════════════════════════════
+//  MASK BUILDERS
+// ═══════════════════════════════════════════════════════
+// For B&W: dark pixels on white background
+function maskBW(px,w,h,lumThr){
+  const m=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++){
+    if(px[i*4+3]<16){m[i]=0;continue}
+    m[i]=(0.299*px[i*4]+0.587*px[i*4+1]+0.114*px[i*4+2])<lumThr?1:0;
+  }
+  return m;
+}
+
+// For Alpha: any pixel with alpha above threshold — KEY FIX
+function maskAlpha(px,w,h,alphaThr){
+  const m=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++) m[i]=px[i*4+3]>=alphaThr?1:0;
+  return m;
+}
+
+// ═══════════════════════════════════════════════════════
+//  CONNECTED COMPONENTS — iterative BFS (no recursion = no stack overflow)
+// ═══════════════════════════════════════════════════════
+function findComponents(mask,w,h,minArea){
+  const label=new Int32Array(w*h).fill(-1);
+  const regions=[];
+  const queue=new Int32Array(w*h);// pre-alloc queue
+
+  for(let sy=0;sy<h;sy++){
+    for(let sx=0;sx<w;sx++){
+      const si=sy*w+sx;
+      if(!mask[si]||label[si]>=0)continue;
+
+      let head=0,tail=0;
+      queue[tail++]=si;
+      label[si]=regions.length;
+      const pxs=[si];
+
+      while(head<tail){
+        const cur=queue[head++];
+        const cy=(cur/w)|0,cx=cur%w;
+
+        // 4-connected neighbors
+        if(cy>0){const ni=(cy-1)*w+cx;if(mask[ni]&&label[ni]<0){label[ni]=regions.length;queue[tail++]=ni;pxs.push(ni)}}
+        if(cy<h-1){const ni=(cy+1)*w+cx;if(mask[ni]&&label[ni]<0){label[ni]=regions.length;queue[tail++]=ni;pxs.push(ni)}}
+        if(cx>0){const ni=cy*w+cx-1;if(mask[ni]&&label[ni]<0){label[ni]=regions.length;queue[tail++]=ni;pxs.push(ni)}}
+        if(cx<w-1){const ni=cy*w+cx+1;if(mask[ni]&&label[ni]<0){label[ni]=regions.length;queue[tail++]=ni;pxs.push(ni)}}
+      }
+
+      if(pxs.length>=minArea)regions.push(pxs);
+    }
+  }
+  return regions;
+}
+
+// ═══════════════════════════════════════════════════════
+//  CONTOUR TRACING — iterative square trace
+// ═══════════════════════════════════════════════════════
+function traceContour(pxArr,w,h){
+  if(pxArr.length<4)return null;
+  const set=new Set(pxArr);
+  // Find topmost-leftmost pixel
+  let start=pxArr[0];for(const p of pxArr)if(p<start)start=p;
+
+  const pts=[];
+  const MAX=Math.min(pxArr.length*4+32,50000);
+  let pos=start,dir=1;// 0=N,1=E,2=S,3=W
+  const DX=[0,1,0,-1],DY=[-1,0,1,0];
+  let steps=0;
+
+  do{
+    const y=(pos/w)|0,x=pos%w;
+    pts.push([x,y]);
+    const ld=(dir+3)%4;
+    const lx=x+DX[ld],ly=y+DY[ld],lp=ly*w+lx;
+    if(lx>=0&&lx<w&&ly>=0&&ly<h&&set.has(lp)){dir=ld;pos=lp}
+    else{
+      const fx=x+DX[dir],fy=y+DY[dir],fp=fy*w+fx;
+      if(fx>=0&&fx<w&&fy>=0&&fy<h&&set.has(fp)){pos=fp}
+      else{dir=(dir+1)%4}
+    }
+    steps++;
+  }while(pos!==start&&steps<MAX);
+
+  return pts.length>=4?pts:null;
+}
+
+// ═══════════════════════════════════════════════════════
+//  DOUGLAS-PEUCKER
+// ═══════════════════════════════════════════════════════
+function dpSimp(pts,eps){
+  if(pts.length<=2)return pts;
+  const e2=eps*eps;
+  function pd2(px,py,ax,ay,bx,by){
+    const ddx=bx-ax,ddy=by-ay,l2=ddx*ddx+ddy*ddy;
+    if(!l2)return(px-ax)**2+(py-ay)**2;
+    const t=Math.max(0,Math.min(1,((px-ax)*ddx+(py-ay)*ddy)/l2));
+    return(px-(ax+t*ddx))**2+(py-(ay+t*ddy))**2;
+  }
+  function r(s,e){
+    let md=0,mi=s;
+    for(let i=s+1;i<e;i++){const d=pd2(pts[i][0],pts[i][1],pts[s][0],pts[s][1],pts[e][0],pts[e][1]);if(d>md){md=d;mi=i}}
+    if(md>e2)return[...r(s,mi),...r(mi,e)];
+    return[pts[e]];
+  }
+  return[pts[0],...r(0,pts.length-1)];
+}
+
+// ═══════════════════════════════════════════════════════
+//  PATH GENERATION — Catmull-Rom
+// ═══════════════════════════════════════════════════════
+function toD(pts,tension){
+  if(!pts||pts.length<3)return'';
+  if(tension===0)return'M'+pts.map(p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L')+'Z';
+  const n=pts.length,t=Math.min(0.45,tension/12);
+  let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<n;i++){
+    const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+    const c1x=+(p1[0]+(p2[0]-p0[0])*t).toFixed(1),c1y=+(p1[1]+(p2[1]-p0[1])*t).toFixed(1);
+    const c2x=+(p2[0]-(p3[0]-p1[0])*t).toFixed(1),c2y=+(p2[1]-(p3[1]-p1[1])*t).toFixed(1);
+    d+=` C${c1x},${c1y} ${c2x},${c2y} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d+'Z';
+}
+
+function wrapSVG(paths,w,h){
+  return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">\n${paths}\n</svg>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  TRACE ENGINES
+// ═══════════════════════════════════════════════════════
+function buildPaths(mask,w,h,minArea,simp,smooth,fill,stroke,sw){
+  const regs=findComponents(mask,w,h,minArea);
+  log(`Regions: ${regs.length}`);
+  const paths=[];
+  for(const reg of regs){
+    const c=traceContour(reg,w,h);if(!c)continue;
+    const s=dpSimp(c,simp);if(s.length<3)continue;
+    paths.push(`<path d="${toD(s,smooth)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`);
+  }
+  return paths;
+}
+
+function traceAlpha(raw,w,h,opts){
+  const{alphaThr,simp,smooth,minArea}=opts;
+  log(`Alpha mask (thr=${alphaThr})...`,'in');
+  const mask=maskAlpha(raw,w,h,alphaThr);
+  const filled=mask.reduce((a,b)=>a+b,0);
+  log(`Alpha pixels: ${filled} / ${w*h}`);
+  if(filled===0){log('No opaque pixels found — try lowering Alpha Threshold','er');return wrapSVG('',w,h)}
+  const paths=buildPaths(mask,w,h,minArea,simp,smooth,fillColor,'none','0');
+  return wrapSVG(paths.join('\n'),w,h);
+}
+
+function traceBW(processed,raw,w,h,opts){
+  const{lumThr,simp,smooth,minArea,isOutline}=opts;
+  log(`B&W mask (luma thr=${lumThr})...`,'in');
+  const mask=maskBW(processed,w,h,lumThr);
+  const filled=mask.reduce((a,b)=>a+b,0);
+  log(`Dark pixels: ${filled} / ${w*h}`);
+  if(filled===0){log('No dark pixels found — try raising Luma Threshold or enabling Invert','er');return wrapSVG('',w,h)}
+  const fl=isOutline?'none':fillColor,sk=isOutline?fillColor:'none',sw=isOutline?'1.5':'0';
+  const paths=buildPaths(mask,w,h,minArea,simp,smooth,fl,sk,sw);
+  return wrapSVG(paths.join('\n'),w,h);
+}
+
+// K-means++ color trace
+function kMeans(px,w,h,k){
+  const step=Math.max(1,Math.floor(w*h/5000));
+  const samp=[];
+  for(let i=0;i<w*h;i+=step){if(px[i*4+3]<32)continue;samp.push([px[i*4],px[i*4+1],px[i*4+2]])}
+  if(!samp.length)return[];
+  k=Math.min(k,samp.length);
+  const ctrs=[samp[Math.floor(Math.random()*samp.length)]];
+  while(ctrs.length<k){
+    const ds=samp.map(s=>Math.min(...ctrs.map(c=>(s[0]-c[0])**2+(s[1]-c[1])**2+(s[2]-c[2])**2)));
+    const tot=ds.reduce((a,b)=>a+b,0);let r=Math.random()*tot,idx=0;
+    while(r>0&&idx<ds.length-1){r-=ds[idx];idx++}
+    ctrs.push(samp[idx]);
+  }
+  for(let it=0;it<12;it++){
+    const sm=ctrs.map(()=>({r:0,g:0,b:0,n:0}));
+    for(const[r,g,b]of samp){
+      let bi=0,bd=Infinity;
+      ctrs.forEach((c,ci)=>{const d=(r-c[0])**2+(g-c[1])**2+(b-c[2])**2;if(d<bd){bd=d;bi=ci}});
+      sm[bi].r+=r;sm[bi].g+=g;sm[bi].b+=b;sm[bi].n++;
+    }
+    ctrs.forEach((c,ci)=>{if(sm[ci].n){ctrs[ci]=[Math.round(sm[ci].r/sm[ci].n),Math.round(sm[ci].g/sm[ci].n),Math.round(sm[ci].b/sm[ci].n)]}});
+  }
+  return ctrs;
+}
+
+function traceColor(raw,w,h,opts){
+  const{nColors,simp,smooth,minArea}=opts;
+  const ctrs=kMeans(raw,w,h,nColors);
+  log(`Color clusters: ${ctrs.length}`);
+  const asgn=new Uint8Array(w*h).fill(255);
+  for(let i=0;i<w*h;i++){
+    if(raw[i*4+3]<32)continue;
+    let bi=0,bd=Infinity;
+    ctrs.forEach((c,ci)=>{const d=(raw[i*4]-c[0])**2+(raw[i*4+1]-c[1])**2+(raw[i*4+2]-c[2])**2;if(d<bd){bd=d;bi=ci}});
+    asgn[i]=bi;
+  }
+  const ord=[...ctrs.entries()].sort((a,b)=>(0.299*b[1][0]+0.587*b[1][1]+0.114*b[1][2])-(0.299*a[1][0]+0.587*a[1][1]+0.114*a[1][2]));
+  const layers=[];
+  for(const[ci,col]of ord){
+    const mask=new Uint8Array(w*h);for(let i=0;i<w*h;i++)mask[i]=asgn[i]===ci?1:0;
+    const regs=findComponents(mask,w,h,minArea);
+    for(const reg of regs){
+      const c=traceContour(reg,w,h);if(!c)continue;
+      const s=dpSimp(c,simp);if(s.length<3)continue;
+      layers.push(`<path d="${toD(s,smooth)}" fill="rgb(${col[0]},${col[1]},${col[2]})" stroke="none"/>`);
+    }
+  }
+  return wrapSVG(layers.join('\n'),w,h);
+}
+
+// ═══════════════════════════════════════════════════════
+//  MAIN CONVERT
+// ═══════════════════════════════════════════════════════
+async function doConvert(){
+  if(!origImg)return;
+  $('ovl').classList.add('on');$('bGo').disabled=true;$('stxt').textContent='Working...';prog(5);
+  await sleep(20);
+
+  try{
+    const simp=+$('sSi').value,smooth=+$('sSm').value,minArea=+$('sAr').value;
+    const lumThr=+$('sLu').value,alphaThr=+$('sTh').value,nColors=+$('sCo').value;
+
+    $('ovlbl').textContent='READING IMAGE...';
+    log('Reading image...','in');prog(12);await sleep(15);
+
+    let svg;
+
+    if(mode==='alpha'){
+      // Alpha mode: use raw transparent canvas
+      const{w,h,raw}=getRaw(origImg);
+      log(`Canvas: ${w}×${h}`);prog(25);await sleep(15);
+      $('ovlbl').textContent='TRACING ALPHA...';
+      const processed=preprocess(raw,w,h);
+      svg=traceAlpha(processed,w,h,{alphaThr,simp,smooth,minArea});
+
+    } else if(mode==='color'){
+      const{w,h,raw}=getRaw(origImg);
+      log(`Canvas: ${w}×${h}`);prog(25);await sleep(15);
+      $('ovlbl').textContent='QUANTIZING COLORS...';
+      svg=traceColor(raw,w,h,{nColors,simp,smooth,minArea});
+
+    } else {
+      // BW / Outline: use white-background canvas
+      const{w,h,raw}=getRawWhiteBg(origImg);
+      log(`Canvas: ${w}×${h} (white bg)`);prog(25);await sleep(15);
+      $('ovlbl').textContent='PRE-PROCESSING...';
+      const processed=preprocess(raw,w,h);
+      prog(45);await sleep(15);
+      $('ovlbl').textContent='TRACING SHAPES...';
+      svg=traceBW(processed,raw,w,h,{lumThr,simp,smooth,minArea,isOutline:mode==='outline'});
+    }
+
+    prog(88);await sleep(15);
+    $('ovlbl').textContent='DONE';
+    svgStr=svg;
+    showSVG(svg,true);
+
+    const svgB=new Blob([svg]).size;
+    const np=(svg.match(/<path/g)||[]).length;
+    const nn=(svg.match(/[MLC]/g)||[]).length;
+    $('stP').textContent=np;$('stN').textContent=nn;$('stSz').textContent=fmtSz(svgB);
+    if(origBytes>0){
+      const rn=svgB/origBytes;
+      $('stR').textContent=(rn*100).toFixed(0)+'%';
+      $('stR').className='stv '+(rn<0.5?'gd':rn<1.5?'hi':'bad');
+    }
+    $('ldS').classList.add('on');$('inS').textContent=`${np} paths · ${fmtSz(svgB)}`;
+    $('bDl').disabled=false;$('bCS').disabled=false;$('bCP').disabled=false;
+    $('stxt').textContent=np===0?'⚠ 0 paths — try Auto mode or adjust settings':`✓ ${np} paths · ${nn} nodes`;
+
+    if(np===0){
+      log('0 paths generated — suggestions: try ⚡ Auto, or change mode/threshold','er');
+    } else {
+      log(`Done: ${np} paths, ${nn} nodes, ${fmtSz(svgB)}`,'ok');
+    }
+    prog(100);
+
+  }catch(e){
+    log('Error: '+e.message,'er');console.error(e);
+    $('stxt').textContent='Error — check console';
+  }
+
+  $('ovl').classList.remove('on');$('bGo').disabled=false;
+}
+
+// ═══════════════════════════════════════════════════════
+//  OUTPUT
+// ═══════════════════════════════════════════════════════
+function showSVG(svg,animate){
+  const o=$('svgOut');o.innerHTML=svg;o.style.display='flex';$('emS').style.display='none';
+  const el=o.querySelector('svg');if(el){el.style.maxWidth='100%';el.style.maxHeight='246px'}
+  if(animate)o.classList.add('fa');
+}
+async function copySVG(){if(!svgStr)return;await navigator.clipboard.writeText(svgStr);const b=$('bCS');b.textContent='✓';b.classList.add('ok');setTimeout(()=>{b.textContent='⎘ SVG';b.classList.remove('ok')},2000);log('SVG copied','ok')}
+async function copyPaths(){if(!svgStr)return;const ps=(svgStr.match(/d="[^"]*"/g)||[]).map(d=>d.slice(3,-1)).join('\n');await navigator.clipboard.writeText(ps);const b=$('bCP');b.textContent='✓';b.classList.add('ok');setTimeout(()=>{b.textContent='⎘ Paths';b.classList.remove('ok')},2000);log('Paths copied','ok')}
+function doDownload(){if(!svgStr)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([svgStr],{type:'image/svg+xml'}));a.download='vectorforge-v3.svg';a.click();URL.revokeObjectURL(a.href);log('Downloaded','ok')}
+
+// Init sidebar visibility
+setMode('bw',$('mb_bw'));
+</script>
+</body>
+</html>
